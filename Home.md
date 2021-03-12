@@ -1,37 +1,228 @@
-# .NET JSON Transformer
-A Visual Basic .NET implementation that converts JSON Strings into a .NET XDocument
-To use the file simply add it to your project and call the JSON.Parse method.
 
-## Syntax
-`Public Function Parse(ByVal literal As String) As XDocument`
+# .NET-JSON-Transformer
+A Visual Basic .NET (VB.NET) implementation that converts a JSON literal into a .NET XDocument
+
+## Add to project
+The [json.vb](https://github.com/dday9/.NET-JSON-Transformer/blob/master/json.vb) code file is uncompiled. Follow these instructions to add the file to your project:
+
+ 1. Project > Add Existing Item (shift + alt + a)
+ 2. Select the file in the
+    browse dialog
+ 3. Add
+
+## Json.Parse Method
+Creates a new [XDocument](https://docs.microsoft.com/en-us/dotnet/api/system.xml.linq.xdocument) from a JSON literal
+
+``` vb
+Public Shared Function Parse(ByVal source As String) As XDocument
+```
 
 ### Parameters
-* Literal
-* * Type: System.String
-* * The JSON literal to be converted.
+`source` [String](https://docs.microsoft.com/en-us/dotnet/api/system.string)
+A string that contains JSON.
 
-**Return Value**
-* Type: System.Xml.Linq.XDocument
-* An XML representation of the JSON literal. If the JSON is not parsable, then the method returns Nothing.
+### Returns
+[XDocument](https://docs.microsoft.com/en-us/dotnet/api/system.xml.linq.xdocument)
+An [XDocument](https://docs.microsoft.com/en-us/dotnet/api/system.xml.linq.xdocument) populated from the string that contains JSON.
 
-## Exceptions
-* System.Exception: Unexpected token at position: index
-* *  The parser expected a comma to separate Array items, but saw something else.
-* System.Exception: Invalid item in array at position: index
-* *  The parser expected a value in an Array, but was unable to parse the current token as a value.
+### Example
+The following example illustrates the Json.Parse method:
+``` vb
+Const literal = "{ ""Property1"": 1, ""Property2"": false }"
+Dim parsedJson = Json.Parse(literal)
+Console.WriteLine(parsedJson.ToString())
+
+' <object>
+'   <item>
+'     <key>Property1</key>
+'     <value>
+'       <number>1</number>
+'     </value>
+'   </item>
+'   <item>
+'     <key>Property2</key>
+'     <value>
+'       <boolean>false</boolean>
+'     </value>
+'   </item>
+' </object>
+```
 
 ## Remarks
-* The parser ignores whitespace, including new line and tab characters.
-* The returned XML is a 1-to-1 translation from the JSON.
+  * The parser ignores whitespace, essentially minfying the JSON. For example, if the JSON literal is:
+    ``` json
+    {
+        "glossary": {
+            "title": "example glossary",
+            "GlossDiv": {
+                "title": "S",
+                "GlossList": {
+                    "GlossEntry": {
+                        "ID": "SGML",
+                        "SortAs": "SGML",
+                        "GlossTerm": "Standard Generalized Markup Language",
+                        "Acronym": "SGML",
+                        "Abbrev": "ISO 8879:1986",
+                        "GlossDef": {
+                            "para": "A meta-markup language, used to create markup languages such as DocBook.",
+                            "GlossSeeAlso": ["GML", "XML"]
+                        },
+                        "GlossSee": "markup"
+                    }
+                }
+            }
+        }
+    }
+    ```
+  Then it gets parsed as:
+  ``` json
+  {"glossary":{"title":"example glossary","GlossDiv":{"title":"S","GlossList":{"GlossEntry":{"ID":"SGML","SortAs":"SGML","GlossTerm":"Standard Generalized Markup Language","Acronym":"SGML","Abbrev":"ISO 8879:1986","GlossDef":{"para":"A meta-markup language, used to create markup languages such as DocBook.","GlossSeeAlso":["GML","XML"]},"GlossSee":"markup"}}}}}
+  ```
+  
+  * The returned XML is a 1-to-1 translation from the JSON. Using the same example as above, the resulting XML would be:
+    ```
+    <object>
+      <item>
+        <key>glossary</key>
+        <value>
+          <object>
+            <item>
+              <key>title</key>
+              <value>
+                <string>example glossary</string>
+              </value>
+            </item>
+            <item>
+              <key>GlossDiv</key>
+              <value>
+                <object>
+                  <item>
+                    <key>title</key>
+                    <value>
+                      <string>S</string>
+                    </value>
+                  </item>
+                  <item>
+                    <key>GlossList</key>
+                    <value>
+                      <object>
+                        <item>
+                          <key>GlossEntry</key>
+                          <value>
+                            <object>
+                              <item>
+                                <key>ID</key>
+                                <value>
+                                  <string>SGML</string>
+                                </value>
+                              </item>
+                              <item>
+                                <key>SortAs</key>
+                                <value>
+                                  <string>SGML</string>
+                                </value>
+                              </item>
+                              <item>
+                                <key>GlossTerm</key>
+                                <value>
+                                  <string>Standard Generalized Markup Language</string>
+                                </value>
+                              </item>
+                              <item>
+                                <key>Acronym</key>
+                                <value>
+                                  <string>SGML</string>
+                                </value>
+                              </item>
+                              <item>
+                                <key>Abbrev</key>
+                                <value>
+                                  <string>ISO 8879:1986</string>
+                                </value>
+                              </item>
+                              <item>
+                                <key>GlossDef</key>
+                                <value>
+                                  <object>
+                                    <item>
+                                      <key>para</key>
+                                      <value>
+                                        <string>A meta-markup language, used to create markup languages such as DocBook.</string>
+                                      </value>
+                                    </item>
+                                    <item>
+                                      <key>GlossSeeAlso</key>
+                                      <value>
+                                        <array>
+                                          <string>GML</string>
+                                          <string>XML</string>
+                                        </array>
+                                      </value>
+                                    </item>
+                                  </object>
+                                </value>
+                              </item>
+                              <item>
+                                <key>GlossSee</key>
+                                <value>
+                                  <string>markup</string>
+                                </value>
+                              </item>
+                            </object>
+                          </value>
+                        </item>
+                      </object>
+                    </value>
+                  </item>
+                </object>
+              </value>
+            </item>
+          </object>
+        </value>
+      </item>
+    </object>
+    ```
 
-## Examples
-The following example demonstrates the JSON.Parse method:
-```Option Strict On
-Public Module Module1
+  * The parser does not parse to the exact specifications of the EBNF found on http://www.json.org/ the following list the deviations in this parser:
+    * Number: Checks if the number starts with either a positive sign or negative sign
+    * Boolean: Checks for "true" or "false" based on case-insensitivity
+    * Null: Checks for "null" based on case-insensitivity
+    * String: Does not check for "\u" followed by 4 hexadecimal characters as an escape character
+
+## Examples and Demo:
+  The following example demonstrates the Parse method.
+  
+  ``` vb.net
+ Public Module Module1
+
     Public Sub Main()
-  	  Dim jsonLiteral As String = "{""key"": [1, 2, 3], ""nested"": {""object"": true}}"
-  	  Console.WriteLine(JSON.Parse(jsonLiteral))
+        Const literal = "{
+                            ""glossary"": {
+                                ""title"": ""example glossary"",
+		                        ""GlossDiv"": {
+                                    ""title"": ""S"",
+			                        ""GlossList"": {
+                                        ""GlossEntry"": {
+                                            ""ID"": ""SGML"",
+					                        ""SortAs"": ""SGML"",
+					                        ""GlossTerm"": ""Standard Generalized Markup Language"",
+					                        ""Acronym"": ""SGML"",
+					                        ""Abbrev"": ""ISO 8879:1986"",
+					                        ""GlossDef"": {
+                                                ""para"": ""A meta-markup language, used to create markup languages such as DocBook."",
+						                        ""GlossSeeAlso"": [""GML"", ""XML""]
+                                            },
+					                        ""GlossSee"": ""markup""
+                                        }
+                                    }
+                                }
+                            }
+                        }"
+        Dim parsedJson = Json.Parse(literal)
+        Console.WriteLine(parsedJson.ToString())
+        Console.ReadLine()
     End Sub
-End Module
 
-Fiddle: https://dotnetfiddle.net/jlZ85u
+End Module
+  ```
+Fiddle: https://dotnetfiddle.net/bYcMYm
