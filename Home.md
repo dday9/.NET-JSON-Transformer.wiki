@@ -65,7 +65,7 @@ Creates a new XDocument from a JSON literal
 | Parse(String, CultureInfo)            | Creates a new XDocument from a JSON literal using culture specific characters for parsing numbers. |
 | Parse(String, String, String, String) | Creates a new XDocument from a JSON literal using custom values for parsing numbers.               |
 
-### Remarks
+#### Remarks
 
 Using one of the overloads of this method, you can transform a JSON literal into an XDocument while optionally specifying how number parsing should be handled.
 
